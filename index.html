@@ -3,81 +3,102 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAS GROUP | CEO Control Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAS GROUP CEO Center</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1120;color:#fff}
-header{padding:22px;background:#111c32;border-bottom:1px solid #263550}
-header h1{margin:0;color:#38bdf8;font-size:24px}
-header p{color:#a5b4fc;margin-bottom:0}
-.container{padding:18px;max-width:1000px;margin:auto}
-h2{font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:#17243b;padding:18px;border-radius:14px;border:1px solid #293c59}
-.card small{color:#9caec9}
-.number{font-size:25px;font-weight:bold;margin-top:12px;color:#38bdf8}
-.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
-.menu button{background:#1e3a5f;color:white;border:0;border-radius:12px;padding:17px;font-size:14px}
-button:active{opacity:.7}
-.panel{background:#17243b;border-radius:14px;padding:18px;margin-top:18px}
-.status{color:#4ade80}
-footer{text-align:center;padding:25px;color:#718096;font-size:12px}
-@media(max-width:400px){.grid{grid-template-columns:1fr}}
+body{background:#0b1220;color:white;font-family:Arial;margin:0;padding:20px}
+main{max-width:700px;margin:30px auto}
+.panel{background:#192840;padding:22px;border-radius:14px;margin-bottom:18px}
+h1{color:#48d8bb}
+input,button{width:100%;padding:14px;margin:8px 0;box-sizing:border-box;border:0;border-radius:8px}
+button{background:#13a88c;color:white;font-weight:bold}
+.hidden{display:none}
+small{color:#b8c5d8}
 </style>
 </head>
 <body>
-<header>
+<main>
+<section id="login" class="panel">
 <h1>TAS GROUP</h1>
-<p>CEO Control Center</p>
-</header>
-<div class="container">
-<h2>Selamat Datang, CEO!</h2>
-<p>Seluruh kendali perusahaan dalam satu tempat.</p>
+<h2>CEO Login</h2>
+<p>Masuk ke pusat kendali perusahaan.</p>
+<input id="email" type="email" placeholder="Email CEO">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginCEO()">MASUK</button>
+<p id="message"></p>
+</section>
 
-<div class="grid">
-<div class="card">
-<small>Total Pendapatan</small>
-<div class="number">Rp 0</div>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h1>TAS GROUP</h1>
+<h2>CEO CONTROL CENTER</h2>
+<p id="welcome">Selamat datang, CEO.</p>
+<button onclick="logoutCEO()">KELUAR</button>
 </div>
-<div class="card">
-<small>Divisi Perusahaan</small>
-<div class="number">04</div>
+<div class="panel">
+<h2>🏢 Pusat Operasional</h2>
+<p>Dashboard CEO aktif.</p>
+<small>Statistik pendapatan belum terhubung ke transaksi nyata.</small>
 </div>
-<div class="card">
-<small>Karyawan AI</small>
-<div class="number">08</div>
+<div class="panel">
+<h2>🤖 AI Workforce</h2>
+<p>Ruang kerja karyawan AI — tahap pembangunan.</p>
 </div>
-<div class="card">
-<small>Status Perusahaan</small>
-<div class="number">Aktif</div>
+<div class="panel">
+<h2>💼 Divisi Bisnis</h2>
+<p>Pengelolaan bisnis — tahap pembangunan.</p>
 </div>
-</div>
-
-<h2>Menu Kendali CEO</h2>
-<div class="menu">
-<button onclick="show('Keuangan')">💰 Keuangan</button>
-<button onclick="show('Karyawan AI')">🤖 Karyawan AI</button>
-<button onclick="show('Divisi Bisnis')">🏢 Divisi Bisnis</button>
-<button onclick="show('Proyek')">📊 Proyek</button>
-<button onclick="show('Persetujuan CEO')">✅ Persetujuan CEO</button>
-<button onclick="show('Laporan')">📈 Laporan</button>
-</div>
-
-<div class="panel" id="panel">
-<h3>🏢 Pusat Kendali TAS GROUP</h3>
-<p class="status">● Dashboard berhasil dimuat</p>
-<p>Pilih menu untuk melihat bagian perusahaan.</p>
-</div>
-</div>
-<footer>TAS GROUP © 2026 | CEO Control Center</footer>
+</section>
+</main>
 
 <script>
-function show(menu){
-document.getElementById('panel').innerHTML=
-'<h3>'+menu+'</h3><p>Bagian '+menu+
-' siap dikembangkan.</p>';
+const SUPABASE_URL = "https://nwtayrqjjmmqydyxwjvu.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_1eM39lxG1kl1SjA8cfWhnQ_L4CzgFiw";
+
+const db = window.supabase.createClient(
+SUPABASE_URL, SUPABASE_KEY
+);
+
+async function loginCEO(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("message");
+msg.textContent="Memeriksa akun...";
+
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error){msg.textContent="Login gagal: "+error.message;return;}
+await checkCEO(data.user);
 }
+
+async function checkCEO(user){
+const {data,error}=await db.from("profiles")
+.select("full_name,role").eq("id",user.id).single();
+
+if(error || !data || data.role!=="ceo"){
+await db.auth.signOut();
+document.getElementById("message").textContent=
+"Akses ditolak. Profil CEO tidak ditemukan.";
+return;
+}
+
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcome").textContent=
+"Selamat datang, "+data.full_name;
+}
+
+async function logoutCEO(){
+await db.auth.signOut();
+location.reload();
+}
+
+async function checkSession(){
+const {data}=await db.auth.getSession();
+if(data.session) await checkCEO(data.session.user);
+}
+checkSession();
 </script>
 </body>
 </html>
+
