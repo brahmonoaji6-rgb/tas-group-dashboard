@@ -179,14 +179,6 @@ db.auth.onAuthStateChange((event, session) => {
   }
 });
 
-  else if(
-    (event === "SIGNED_IN" || event === "INITIAL_SESSION")
-    && session
-  ){
-    setTimeout(() => checkCEO(session.user), 0);
-  }
-});
-
 </script>
 </body>
 </html>
