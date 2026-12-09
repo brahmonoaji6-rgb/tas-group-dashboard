@@ -72,20 +72,28 @@ SUPABASE_URL, SUPABASE_KEY
 
 async function forgotPassword(){
   const email = document.getElementById("email").value.trim();
+  const msg = document.getElementById("message");
 
   if(!email){
-    document.getElementById("message").textContent =
-      "Masukkan email CEO terlebih dahulu.";
+    msg.textContent = "Masukkan email CEO terlebih dahulu.";
     return;
   }
 
-  const {error} = await db.auth.resetPasswordForEmail(email,{
-    redirectTo: window.location.origin + window.location.pathname
-  });
+  msg.textContent = "Sedang mengirim link reset...";
 
-  document.getElementById("message").textContent = error
-    ? "Gagal: " + error.message
-    : "Link reset password sudah dikirim. Periksa email kamu.";
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email,{
+      redirectTo: window.location.origin + window.location.pathname
+    });
+
+    if(error){
+      msg.textContent = "Gagal: " + error.message;
+    } else {
+      msg.textContent = "Link reset dikirim. Periksa email.";
+    }
+  } catch(e) {
+    msg.textContent = "Terjadi kesalahan: " + e.message;
+  }
 }
 
 async function loginCEO(){
